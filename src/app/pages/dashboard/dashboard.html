@@ -1,0 +1,49 @@
+<div class="page-head">
+  <h1>Dashboard</h1>
+  <a class="btn primary" routerLink="/applications/new">+ Add application</a>
+</div>
+
+@if (service.total() === 0) {
+  <div class="card empty">
+    <p>No applications yet. Add your first one, or load a few samples to explore the app.</p>
+    <button class="btn" (click)="service.seedSample()">Load sample data</button>
+  </div>
+} @else {
+  <div class="stats">
+    <div class="card stat"><span>Total</span><strong>{{ service.total() }}</strong></div>
+    <div class="card stat"><span>In progress</span><strong>{{ service.activeCount() }}</strong></div>
+    <div class="card stat"><span>Interviews</span><strong>{{ service.countByStatus()['Interview'] }}</strong></div>
+    <div class="card stat"><span>Offers</span><strong>{{ service.countByStatus()['Offer'] }}</strong></div>
+    <div class="card stat"><span>Response rate</span><strong>{{ service.responseRate() }}%</strong></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>Applications by status</h2>
+      <app-chart [config]="statusChart()" />
+    </div>
+    <div class="card">
+      <h2>Applications per month</h2>
+      <app-chart [config]="monthChart()" />
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Follow-ups due</h2>
+    @if (service.dueFollowUps().length === 0) {
+      <p class="muted">Nothing overdue. You're on top of it!</p>
+    } @else {
+      <ul class="followups">
+        @for (app of service.dueFollowUps(); track app.id) {
+          <li>
+            <div>
+              <strong>{{ app.company }}</strong> - {{ app.role }}
+              <span class="muted">(follow-up was {{ app.followUpDate | daysAgo }})</span>
+            </div>
+            <a class="btn small" [routerLink]="['/applications', app.id, 'edit']">Open</a>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+}
